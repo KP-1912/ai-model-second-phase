@@ -1,0 +1,86 @@
+nohup: ignoring input
+2026-03-13 16:35:39.355470: I external/local_xla/xla/tsl/cuda/cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+2026-03-13 16:35:39.422238: I tensorflow/core/platform/cpu_feature_guard.cc:210] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+2026-03-13 16:35:40.939961: I external/local_xla/xla/tsl/cuda/cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+2026-03-13 16:35:42.063100: E external/local_xla/xla/stream_executor/cuda/cuda_platform.cc:51] failed call to cuInit: INTERNAL: CUDA error: Failed call to cuInit: UNKNOWN ERROR (303)
+WARNING:absl:Compiled the loaded model, but the compiled metrics have yet to be built. `model.compile_metrics` will be empty until you train or evaluate the model.
+Model loaded successfully!
+ * Serving Flask app 'app'
+ * Debug mode: on
+INFO:werkzeug:[31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+INFO:werkzeug:[33mPress CTRL+C to quit[0m
+INFO:werkzeug: * Restarting with stat
+2026-03-13 16:35:43.033257: I external/local_xla/xla/tsl/cuda/cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+2026-03-13 16:35:43.093623: I tensorflow/core/platform/cpu_feature_guard.cc:210] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+2026-03-13 16:35:44.585858: I external/local_xla/xla/tsl/cuda/cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+2026-03-13 16:35:45.717048: E external/local_xla/xla/stream_executor/cuda/cuda_platform.cc:51] failed call to cuInit: INTERNAL: CUDA error: Failed call to cuInit: UNKNOWN ERROR (303)
+2026-03-13 16:35:45.861365: W external/local_xla/xla/tsl/framework/cpu_allocator_impl.cc:84] Allocation of 75497472 exceeds 10% of free system memory.
+2026-03-13 16:35:45.907395: W external/local_xla/xla/tsl/framework/cpu_allocator_impl.cc:84] Allocation of 75497472 exceeds 10% of free system memory.
+2026-03-13 16:35:45.921713: W external/local_xla/xla/tsl/framework/cpu_allocator_impl.cc:84] Allocation of 75497472 exceeds 10% of free system memory.
+2026-03-13 16:35:46.102512: W external/local_xla/xla/tsl/framework/cpu_allocator_impl.cc:84] Allocation of 75497472 exceeds 10% of free system memory.
+WARNING:absl:Compiled the loaded model, but the compiled metrics have yet to be built. `model.compile_metrics` will be empty until you train or evaluate the model.
+WARNING:werkzeug: * Debugger is active!
+INFO:werkzeug: * Debugger PIN: 147-207-714
+INFO:werkzeug:127.0.0.1 - - [13/Mar/2026 16:36:01] "GET / HTTP/1.1" 200 -
+INFO:werkzeug:127.0.0.1 - - [13/Mar/2026 16:36:17] "[31m[1mPOST / HTTP/1.1[0m" 400 -
+INFO:werkzeug:127.0.0.1 - - [13/Mar/2026 16:36:22] "GET / HTTP/1.1" 200 -
+Model loaded successfully!
+Selected Modality: chest_xray
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 190ms/step[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 205ms/step
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 51ms/step[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 67ms/step
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 50ms/step[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 64ms/step
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 38ms/step[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 53ms/step
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 38ms/step[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 54ms/step
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 36ms/step[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 50ms/step
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 37ms/step[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 52ms/step
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 36ms/step[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 50ms/step
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 43ms/step[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 57ms/step
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 43ms/step[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 58ms/step
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 36ms/step[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 52ms/step
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 59ms/step[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 76ms/step
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 50ms/step[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 69ms/step
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 79ms/step[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 106ms/step
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 75ms/step[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 89ms/step
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 33ms/step[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 47ms/step
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 38ms/step[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 52ms/step
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 33ms/step[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 47ms/step
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 34ms/step[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 48ms/step
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 34ms/step[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 48ms/step
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 37ms/step[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 50ms/step
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 40ms/step[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 54ms/step
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 35ms/step[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 48ms/step
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 36ms/step[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 49ms/step
+[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 34ms/step[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 48ms/step
+INFO:werkzeug:127.0.0.1 - - [13/Mar/2026 16:36:39] "POST / HTTP/1.1" 200 -
+INFO:werkzeug:127.0.0.1 - - [13/Mar/2026 16:36:39] "GET /static/uploads/abnormal_23.jpg HTTP/1.1" 200 -
+INFO:werkzeug:127.0.0.1 - - [13/Mar/2026 16:36:39] "GET /static/uploads/abnormal_25.jpg HTTP/1.1" 200 -
+INFO:werkzeug:127.0.0.1 - - [13/Mar/2026 16:36:39] "GET /static/uploads/abnormal_22.jpg HTTP/1.1" 200 -
+INFO:werkzeug:127.0.0.1 - - [13/Mar/2026 16:36:39] "GET /static/uploads/abnormal_21.jpg HTTP/1.1" 200 -
+INFO:werkzeug:127.0.0.1 - - [13/Mar/2026 16:36:39] "GET /static/uploads/abnormal_19.jpg HTTP/1.1" 200 -
+INFO:werkzeug:127.0.0.1 - - [13/Mar/2026 16:36:39] "GET /static/uploads/abnormal_20.jpg HTTP/1.1" 200 -
+INFO:werkzeug:127.0.0.1 - - [13/Mar/2026 16:36:39] "GET /static/uploads/abnormal_18.jpg HTTP/1.1" 200 -
+INFO:werkzeug:127.0.0.1 - - [13/Mar/2026 16:36:39] "GET /static/uploads/abnormal_24.jpg HTTP/1.1" 200 -
+INFO:werkzeug:127.0.0.1 - - [13/Mar/2026 16:36:39] "GET /static/uploads/abnormal_17.jpg HTTP/1.1" 200 -
+INFO:werkzeug:127.0.0.1 - - [13/Mar/2026 16:36:39] "GET /static/uploads/abnormal_16.jpg HTTP/1.1" 200 -
+INFO:werkzeug:127.0.0.1 - - [13/Mar/2026 16:36:39] "GET /static/uploads/abnormal_14.jpg HTTP/1.1" 200 -
+INFO:werkzeug:127.0.0.1 - - [13/Mar/2026 16:36:39] "GET /static/uploads/abnormal_13.jpg HTTP/1.1" 200 -
+INFO:werkzeug:127.0.0.1 - - [13/Mar/2026 16:36:39] "GET /static/uploads/abnormal_15.jpg HTTP/1.1" 200 -
+INFO:werkzeug:127.0.0.1 - - [13/Mar/2026 16:36:39] "GET /static/uploads/abnormal_11.jpg HTTP/1.1" 200 -
+INFO:werkzeug:127.0.0.1 - - [13/Mar/2026 16:36:39] "GET /static/uploads/abnormal_12.jpg HTTP/1.1" 200 -
+INFO:werkzeug:127.0.0.1 - - [13/Mar/2026 16:36:39] "GET /static/uploads/abnormal_10.jpg HTTP/1.1" 200 -
+INFO:werkzeug:127.0.0.1 - - [13/Mar/2026 16:36:39] "GET /static/uploads/abnormal_9.jpg HTTP/1.1" 200 -
+INFO:werkzeug:127.0.0.1 - - [13/Mar/2026 16:36:39] "GET /static/uploads/abnormal_8.jpg HTTP/1.1" 200 -
+INFO:werkzeug:127.0.0.1 - - [13/Mar/2026 16:36:39] "GET /static/uploads/abnormal_6.jpg HTTP/1.1" 200 -
+INFO:werkzeug:127.0.0.1 - - [13/Mar/2026 16:36:39] "GET /static/uploads/abnormal_7.jpg HTTP/1.1" 200 -
+INFO:werkzeug:127.0.0.1 - - [13/Mar/2026 16:36:39] "GET /static/uploads/abnormal_4.jpg HTTP/1.1" 200 -
+INFO:werkzeug:127.0.0.1 - - [13/Mar/2026 16:36:39] "GET /static/uploads/abnormal_5.jpg HTTP/1.1" 200 -
+INFO:werkzeug:127.0.0.1 - - [13/Mar/2026 16:36:39] "GET /static/uploads/abnormal_3.jpg HTTP/1.1" 200 -
+INFO:werkzeug:127.0.0.1 - - [13/Mar/2026 16:36:39] "GET /static/uploads/abnormal_2.jpg HTTP/1.1" 200 -
+INFO:werkzeug:127.0.0.1 - - [13/Mar/2026 16:36:39] "GET /static/uploads/abnormal_1.jpg HTTP/1.1" 200 -
+INFO:werkzeug:127.0.0.1 - - [13/Mar/2026 16:37:54] "GET / HTTP/1.1" 200 -
+INFO:werkzeug:127.0.0.1 - - [13/Mar/2026 16:38:23] "GET / HTTP/1.1" 200 -
+INFO:werkzeug:127.0.0.1 - - [13/Mar/2026 16:38:28] "GET / HTTP/1.1" 200 -
+INFO:werkzeug:127.0.0.1 - - [13/Mar/2026 16:38:44] "GET / HTTP/1.1" 200 -

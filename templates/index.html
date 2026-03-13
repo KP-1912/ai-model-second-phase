@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI MedScan | Advanced Medical Image Diagnosis</title>
+    <!-- Google Fonts: Inter & Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            --accent-blue: #00d2ff;
+            --accent-teal: #3a7bd5;
+            --card-glass: rgba(255, 255, 255, 0.95);
+            --success-color: #00b894;
+            --danger-color: #d63031;
+        }
+
+        body {
+            background: var(--primary-gradient);
+            background-attachment: fixed;
+            font-family: 'Inter', sans-serif;
+            color: #2d3436;
+            min-height: 100vh;
+            padding-bottom: 50px;
+        }
+
+        .hero-section {
+            padding: 60px 0 40px;
+            color: white;
+            text-align: center;
+        }
+
+        .hero-section h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 3.5rem;
+            letter-spacing: -1px;
+            background: linear-gradient(to right, #00d2ff, #91eae4);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .main-card {
+            background: var(--card-glass);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .form-label {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: #2d3436;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-select, .form-control {
+            border-radius: 12px;
+            padding: 12px 18px;
+            border: 2px solid #e1e8eb;
+            transition: all 0.3s ease;
+        }
+
+        .form-select:focus, .form-control:focus {
+            border-color: var(--accent-teal);
+            box-shadow: 0 0 0 4px rgba(58, 123, 213, 0.15);
+        }
+
+        .btn-analyze {
+            background: linear-gradient(to right, #00d2ff, #3a7bd5);
+            border: none;
+            border-radius: 14px;
+            color: white;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            padding: 18px 40px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn-analyze:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 210, 255, 0.4);
+            color: white;
+        }
+
+        .result-item {
+            border-radius: 20px;
+            overflow: hidden;
+            border: none;
+            transition: transform 0.3s ease;
+            background: #fff;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+        }
+
+        .result-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .result-img-container {
+            height: 200px;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .result-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .diagnosis-badge {
+            border-radius: 12px;
+            padding: 10px 15px;
+            margin-top: 15px;
+            font-weight: 700;
+        }
+
+        .badge-normal {
+            background-color: rgba(0, 184, 148, 0.1);
+            color: var(--success-color);
+        }
+
+        .badge-abnormal {
+            background-color: rgba(214, 48, 49, 0.1);
+            color: var(--danger-color);
+        }
+
+        .custom-file-upload {
+            border: 2px dashed #b2bec3;
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #fdfdfd;
+        }
+
+        .custom-file-upload:hover {
+            border-color: var(--accent-teal);
+            background: rgba(58, 123, 213, 0.05);
+        }
+
+        .footer-text {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.9rem;
+            margin-top: 40px;
+        }
+
+        /* Loading animation */
+        .uploading-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 32, 39, 0.9);
+            z-index: 9999;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<div class="uploading-overlay" id="loadingOverlay">
+    <div class="spinner-border text-info mb-3" style="width: 3rem; height: 3rem;" role="status"></div>
+    <h3 class="fw-bold">Analyzing Images...</h3>
+    <p>Please wait while the Deep Learning model processes your data.</p>
+</div>
+
+<div class="container">
+    <div class="hero-section">
+        <h1 class="animate__animated animate__fadeInDown">AI MedScan</h1>
+        <p class="fs-5">Optimized Deep Learning for Automated Clinical Diagnosis</p>
+    </div>
+
+    <div class="main-card animate__animated animate__fadeIn">
+        <!-- Flash messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show rounded-4" role="alert">
+                        <i class="fas fa-exclamation-circle me-2"></i> {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST" enctype="multipart/form-data" id="uploadForm">
+            <div class="row g-4">
+                <!-- Dropdown Option for Model Selection -->
+                <div class="col-12">
+                    <label class="form-label mb-3">
+                        <i class="fas fa-stethoscope text-primary"></i> Select Analysis Modality
+                    </label>
+                    <select class="form-select form-select-lg" name="modality" required>
+                        <option value="chest_xray" selected>Chest Model (X-Ray Analysis)</option>
+                        <option value="brain_mri" disabled>Brain Model (MRI) - Phase 2</option>
+                        <option value="lung_ct" disabled>Lung Model (CT) - Phase 2</option>
+                    </select>
+                </div>
+
+                <!-- Multiple File Upload -->
+                <div class="col-12">
+                    <label class="form-label mb-3">
+                        <i class="fas fa-cloud-upload-alt text-primary"></i> Upload Datasets (Max 50 images)
+                    </label>
+                    <div class="custom-file-upload" onclick="document.getElementById('formFile').click()">
+                        <i class="fas fa-images fa-3x mb-3 text-muted"></i>
+                        <h5>Click to select or drag & drop images</h5>
+                        <p class="text-secondary small">Supports JPG, PNG, JPEG | Optimized for .jpg X-rays</p>
+                        <input type="file" id="formFile" name="file" accept="image/png, image/jpeg, image/jpg" multiple required onchange="validateFiles(this)" style="display:none">
+                        <div id="fileInfo" class="mt-2 fw-bold text-teal"></div>
+                    </div>
+                </div>
+
+                <div class="col-12 mt-4">
+                    <button type="submit" class="btn btn-analyze btn-lg">
+                        <i class="fas fa-microscope me-2"></i> START ANALYSIS
+                    </button>
+                </div>
+            </div>
+        </form>
+
+        <!-- Prediction Results -->
+        {% if results %}
+            <div class="mt-5 pt-4 border-top" id="resultsSection">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2 class="fw-bold m-0"><i class="fas fa-poll-h me-2 text-primary"></i> Analysis Results</h2>
+                    <span class="badge bg-dark rounded-pill px-3 py-2">{{ results|length }} Images Processed</span>
+                </div>
+                
+                <div class="row g-4">
+                {% for res in results %}
+                    <div class="col-md-6">
+                        <div class="card result-item border-0">
+                            <div class="result-img-container">
+                                <img src="{{ url_for('static', filename='uploads/' + res.filename) }}" class="result-img" alt="Scanned Image">
+                            </div>
+                            <div class="card-body p-4">
+                                <p class="text-truncate text-muted small mb-2"><i class="fas fa-file-image me-1"></i> {{ res.filename }}</p>
+                                
+                                <div class="diagnosis-badge {% if 'Normal' in res.result %}badge-normal{% else %}badge-abnormal{% endif %}">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span><i class="fas {% if 'Normal' in res.result %}fa-check-circle{% else %}fa-biohazard{% endif %} me-2"></i> {{ res.result }}</span>
+                                        <span class="float-end">{{ res.confidence }}</span>
+                                    </div>
+                                </div>
+                                <div class="progress mt-3" style="height: 6px;">
+                                    <div class="progress-bar {% if 'Normal' in res.result %}bg-success{% else %}bg-danger{% endif %}" 
+                                         role="progressbar" 
+                                         style="width: {{ res.confidence }}"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+                </div>
+
+                <div class="text-center mt-5">
+                    <a href="{{ url_for('index') }}" class="btn btn-link text-decoration-none text-secondary">
+                        <i class="fas fa-redo me-2"></i> Reset and Upload Again
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+    
+    <div class="text-center footer-text">
+        <p>Master of Engineering Thesis | Ahmedabad Institute of Technology<br>&copy; 2025 Prachi Solanki | Guided by Ms. Archana Jethava</p>
+    </div>
+</div>
+
+<script>
+    function validateFiles(input) {
+        const fileInfo = document.getElementById('fileInfo');
+        if (input.files.length > 50) {
+            alert("Error: You can only upload a maximum of 50 images. You currently selected " + input.files.length + ".");
+            input.value = ""; 
+            fileInfo.innerHTML = "";
+        } else if (input.files.length > 0) {
+            fileInfo.innerHTML = '<i class="fas fa-clipboard-check"></i> ' + input.files.length + ' image(s) selected';
+        }
+    }
+
+    document.getElementById('uploadForm').onsubmit = function() {
+        document.getElementById('loadingOverlay').style.display = 'flex';
+    };
+
+    // Auto scroll to results
+    {% if results %}
+    window.onload = function() {
+        document.getElementById('resultsSection').scrollIntoView({behavior: "smooth"});
+    };
+    {% endif %}
+</script>
+</body>
+</html>
