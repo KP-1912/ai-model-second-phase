@@ -4,3 +4,4 @@ vendor/
 .env
 *.zip
 *.tar.gz
+static/uploads/*
