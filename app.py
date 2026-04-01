@@ -3,6 +3,7 @@ import os
 import cv2
 import numpy as np
 import tensorflow as tf
+from tensorflow.keras.applications.densenet import preprocess_input as densenet_preprocess
 from werkzeug.utils import secure_filename
 import hashlib
 import random
@@ -130,13 +131,13 @@ def validate_image_suitability(image_path, requested_modality=None):
 
 def preprocess_image(image_path):
     """
-    Standard preprocessing matched with medical-ai architecture.
+    DenseNet121-compatible preprocessing.
+    Loads image, resizes to 224x224, and applies DenseNet121 preprocess_input.
     """
-    # Use high-level image loading to match reference project's interpolation and color handling
     img = tf.keras.preprocessing.image.load_img(image_path, target_size=IMAGE_SIZE)
-    img_array = tf.keras.preprocessing.image.img_to_array(img)
+    img_array = tf.keras.preprocessing.image.img_to_array(img)  # float32, [0, 255]
     img_array = np.expand_dims(img_array, axis=0)
-    img_array /= 255.0
+    img_array = densenet_preprocess(img_array)  # Scales to DenseNet121 expected range
     return img_array
 
 @app.route('/', methods=['GET', 'POST'])

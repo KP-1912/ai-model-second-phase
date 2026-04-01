@@ -2,8 +2,10 @@ import os
 import glob
 import numpy as np
 import tensorflow as tf
-from tensorflow.keras.models import Sequential
-from tensorflow.keras.layers import Conv2D, MaxPooling2D, Flatten, Dense, Dropout, BatchNormalization
+from tensorflow.keras.models import Model
+from tensorflow.keras.layers import Dense, Dropout, GlobalAveragePooling2D, BatchNormalization
+from tensorflow.keras.applications import DenseNet121
+from tensorflow.keras.applications.densenet import preprocess_input
 from tensorflow.keras.preprocessing.image import ImageDataGenerator
 from tensorflow.keras.callbacks import ReduceLROnPlateau, EarlyStopping, ModelCheckpoint
 from sklearn.model_selection import StratifiedKFold
@@ -72,8 +74,9 @@ def load_and_preprocess_data(data_dir):
                 limg = cv2.merge((cl, a, b))
                 img = cv2.cvtColor(limg, cv2.COLOR_LAB2RGB)
 
-                # Normalize to [0, 1]
-                img = img.astype('float32') / 255.0
+                # DenseNet121 preprocessing (scales pixel values to expected range)
+                img = img.astype('float32')
+                img = preprocess_input(img)
                 
                 images.append(img)
                 labels.append(label)
@@ -82,72 +85,88 @@ def load_and_preprocess_data(data_dir):
                 
     return np.array(images), np.array(labels)
 
-def get_proposed_cnn_model():
+def get_densenet121_model():
     """
-    Constructs the exact CNN architecture proposed in Phase 1 Final Report Chapter 4.1.
+    Constructs a DenseNet121-based transfer learning model for chest X-ray classification.
+    Uses ImageNet pretrained weights as the base, with a custom classification head.
     """
-    model = Sequential([
-        # Block 1
-        Conv2D(32, (3, 3), activation='relu', input_shape=(IMAGE_SIZE[0], IMAGE_SIZE[1], 3)),
-        BatchNormalization(),
-        MaxPooling2D(2, 2),
-        
-        # Block 2
-        Conv2D(64, (3, 3), activation='relu'),
-        BatchNormalization(),
-        MaxPooling2D(2, 2),
-        
-        # Block 3
-        Conv2D(128, (3, 3), activation='relu'),
-        BatchNormalization(),
-        MaxPooling2D(2, 2),
-        
-        # Block 4
-        Conv2D(256, (3, 3), activation='relu'),
-        BatchNormalization(),
-        MaxPooling2D(2, 2),
-        
-        # Fully Connected Layers
-        Flatten(),
-        Dense(512, activation='relu'),
-        Dropout(0.5), # Crucial dropout implementation to prevent overfitting on 50 images
-        Dense(256, activation='relu'),
-        Dropout(0.5),
-        
-        # Output Layer (Binary Classification)
-        Dense(1, activation='sigmoid')
-    ])
+    # Load DenseNet121 base (pretrained on ImageNet, exclude top classifier)
+    base_model = DenseNet121(
+        weights='imagenet',
+        include_top=False,
+        input_shape=(IMAGE_SIZE[0], IMAGE_SIZE[1], 3)
+    )
     
-    # Compile model using parameters from Chapter 4.2 and 4.3
+    # Phase 1: Freeze base model layers (feature extraction only)
+    base_model.trainable = False
+    
+    # Custom classification head
+    x = base_model.output
+    x = GlobalAveragePooling2D()(x)         # Reduces spatial dims
+    x = BatchNormalization()(x)
+    x = Dense(256, activation='relu')(x)    # Dense feature layer
+    x = Dropout(0.5)(x)                     # Dropout to prevent overfitting
+    x = Dense(128, activation='relu')(x)
+    x = Dropout(0.3)(x)
+    output = Dense(1, activation='sigmoid')(x)  # Binary output: Normal vs Abnormal
+    
+    model = Model(inputs=base_model.input, outputs=output)
+    
+    # Compile with Adam optimizer
     model.compile(
-        optimizer=tf.keras.optimizers.Adam(learning_rate=0.0001), # Lowered LR for tiny dataset
+        optimizer=tf.keras.optimizers.Adam(learning_rate=0.0001),
         loss='binary_crossentropy',
         metrics=['accuracy', tf.keras.metrics.Precision(name='precision'), tf.keras.metrics.Recall(name='recall')]
     )
+    
+    print(f"DenseNet121 base layers: {len(base_model.layers)} | Total params: {model.count_params():,}")
+    return model
+
+
+def unfreeze_and_finetune(model, fine_tune_at=100):
+    """
+    Unfreezes the top layers of DenseNet121 for fine-tuning.
+    In the functional API, layers are flattened into model.layers.
+    """
+    # Unfreeze everything first
+    model.trainable = True
+    
+    # Freeze all layers up to the fine_tune_at index
+    # (DenseNet121 has ~427 layers, so fine_tune_at=100 leaves the rest open)
+    for layer in model.layers[:fine_tune_at]:
+        layer.trainable = False
+    
+    # Recompile with a lower learning rate for fine-tuning
+    model.compile(
+        optimizer=tf.keras.optimizers.Adam(learning_rate=1e-5),
+        loss='binary_crossentropy',
+        metrics=['accuracy', tf.keras.metrics.Precision(name='precision'), tf.keras.metrics.Recall(name='recall')]
+    )
+    print(f"Fine-tuning enabled. All layers unfrozen, but first {fine_tune_at} layers locked.")
     return model
 
 def train_and_evaluate(X, y):
     """
-    Trains using 5-Fold Cross-Validation and aggressive data augmentation to handle the
-    restriction of a max 50-image dataset without overfitting.
+    Trains DenseNet121 using 5-Fold Cross-Validation with a 2-phase strategy:
+      Phase 1 - Feature Extraction: Freeze DenseNet121 base, train classification head.
+      Phase 2 - Fine-Tuning: Unfreeze top layers of DenseNet121 with a very low LR.
     """
     # K-Fold Cross Validator
     kfold = StratifiedKFold(n_splits=NUM_FOLDS, shuffle=True, random_state=42)
     
-    # Data Augmentation Configuration (Aggressive for small dataset)
-    # References Chapter 2.4.2 of the thesis
+    # Data Augmentation (DenseNet121 preprocessing is already applied; augment here)
     datagen = ImageDataGenerator(
         rotation_range=15,
         width_shift_range=0.1,
         height_shift_range=0.1,
         zoom_range=0.1,
-        horizontal_flip=False, # Flips can be dangerous in some X-rays (e.g., heart position), set to True if safe
+        horizontal_flip=False,  # Keep False for chest X-rays (heart position matters)
         fill_mode='nearest'
     )
     
     fold_metrics = {'accuracy': [], 'precision': [], 'recall': [], 'f1': []}
     
-    print(f"Starting {NUM_FOLDS}-Fold Cross Validation on {len(X)} images...")
+    print(f"Starting {NUM_FOLDS}-Fold Cross Validation on {len(X)} images with DenseNet121...")
     
     for fold, (train_idx, val_idx) in enumerate(kfold.split(X, y)):
         print(f"\n{'='*30}\nFold {fold + 1}/{NUM_FOLDS}\n{'='*30}")
@@ -155,20 +174,35 @@ def train_and_evaluate(X, y):
         X_train, y_train = X[train_idx], y[train_idx]
         X_val, y_val = X[val_idx], y[val_idx]
         
-        model = get_proposed_cnn_model()
+        # Build fresh DenseNet121 model for each fold
+        model = get_densenet121_model()
         
-        # Callbacks (from Chapter 4.2)
+        # --- PHASE 1: Feature Extraction (frozen base) ---
+        print("Phase 1: Training classification head (DenseNet121 base frozen)...")
         reduce_lr = ReduceLROnPlateau(monitor='val_loss', factor=0.5, patience=5, min_lr=1e-6, verbose=1)
-        early_stop = EarlyStopping(monitor='val_loss', patience=15, restore_best_weights=True, verbose=1)
+        early_stop = EarlyStopping(monitor='val_loss', patience=10, restore_best_weights=True, verbose=1)
         best_model_path = f"best_model_fold_{fold+1}.h5"
         checkpoint = ModelCheckpoint(best_model_path, monitor='val_accuracy', save_best_only=True, verbose=0)
         
-        # Train the model
         history = model.fit(
             datagen.flow(X_train, y_train, batch_size=BATCH_SIZE),
             validation_data=(X_val, y_val),
-            epochs=EPOCHS,
+            epochs=30,  # Phase 1: fewer epochs (head training)
             callbacks=[reduce_lr, early_stop, checkpoint],
+            verbose=1
+        )
+        
+        # --- PHASE 2: Fine-Tuning (unfreeze top DenseNet121 layers) ---
+        print("Phase 2: Fine-tuning top DenseNet121 layers...")
+        model = unfreeze_and_finetune(model, fine_tune_at=100)
+        early_stop_ft = EarlyStopping(monitor='val_loss', patience=15, restore_best_weights=True, verbose=1)
+        checkpoint_ft = ModelCheckpoint(best_model_path, monitor='val_accuracy', save_best_only=True, verbose=0)
+        
+        history_ft = model.fit(
+            datagen.flow(X_train, y_train, batch_size=BATCH_SIZE),
+            validation_data=(X_val, y_val),
+            epochs=EPOCHS,
+            callbacks=[reduce_lr, early_stop_ft, checkpoint_ft],
             verbose=1
         )
         
